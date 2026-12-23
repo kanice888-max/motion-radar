@@ -1,37 +1,48 @@
-# Motion Radar · 动效灵感库
+# Motion Radar · 动效素材库
 
-[打开网站](https://kanice888-max.github.io/motion-radar/)
+[素材库](https://kanice888-max.github.io/motion-radar/) · [灵感库](https://kanice888-max.github.io/motion-radar/?mode=ideas)
 
-浏览视觉实验、按日期回看灵感、搜索和收藏卡片。收藏与主题保存在当前浏览器。方向键切换详情，Esc 关闭，按 / 搜索。可暂停全部动效。系统开启减少动态效果时默认暂停。
+素材库提供截图、原作演示、可用的源码链接和五维分析。点击筛选，组合风格、材质、动效、交互、技术与场景。带有预览标识的卡片可在桌面悬停播放，手机可在详情播放。方向键翻页，Esc 关闭，按 / 搜索。收藏按稳定 ID 存在当前浏览器。
 
-每日卡片封面为原演示页面的截图，详情页可跳转打开原页面。
+灵感库独立请求抽象字段，支持按日期筛选并下载当前结果的 JSON。两种视图都是公开的。视图分离帮助创作者专注于规律，不能代替访问控制。私档、凭据、未经允许的素材和内部记录不得写入公开数据。
 
-## 发布每日灵感
+## 每日数据
 
-每日卡片存放在 Supabase `cards` 表，网站通过公开只读密钥实时读取，不再更新仓库文件。卡片按北京时间标记日期与稳定的 id，同一天最多 5 张，重跑按 id 合并、不新增重复卡。没有合格卡片就不写入。请保持历史卡片的 id 不变，以免收藏失效。
+网站通过 Supabase 公开只读接口读取 `cards` 表。更新数据后刷新网站即可，无需重新部署 GitHub Pages。旧版的 `cards.json` 和 `motion.js` 不参与线上渲染。页面不含数据库写入端。
 
-以下是字段示意，勿直接发布。
+| 字段 | 写法 |
+| --- | --- |
+| id、date | 北京日期 YYYY-MM-DD，同日追加两位编号 01–05 构成唯一 id，重试保留编号 |
+| category | 创意交互、视觉特效、微动效、动态排版、新技术之一 |
+| title、source_url | 素材名和可验证的原作 HTTPS 链接 |
+| image_url | 静态封面 HTTPS 地址，或下述以 .json 结尾的公开素材清单地址。无授权封面时，在原有约束允许下留空 |
+| phenomenon | 四行纯文本，分别以“视觉特征：”“运动规律：”“交互逻辑：”“技术线索：”开头。无依据的可选行省略。兼容历史单段现象 |
+| question、contexts | 抽象问题标题与创意延伸。和 phenomenon 一样，不得含原作标识、来源、网址或还原步骤 |
+
+### 公开素材清单
+
+每张卡可单独托管一份 JSON。需支持跨域匿名 GET，使用 HTTPS 且路径以 .json 结尾。id 必须和行记录相同。素材链接用完整 URL，image_url 指向真实静态图，video_url 可用 WebM、MP4 或 GIF。未知项省略。旧截图地址照常读取。请先确认媒体允许公开展示。
 
 ```json
 {
   "id": "2026-01-01-01",
-  "date": "2026-01-01",
-  "category": "创意交互",
-  "source_url": "https://example.com/demo",
-  "image_url": "https://example.com/cover.jpg",
-  "title": "距离如何变成时间？",
-  "phenomenon": "相同的变化在远处稍晚发生，能让人感觉到传播方向。",
-  "question": "如何让人分辨起点与终点，同时不必等待整个过程？",
-  "contexts": "层级切换，或多个选中项的即时反馈。"
+  "source": "示例来源",
+  "author": "作者名",
+  "published": "2025-12-01",
+  "demo_url": "https://example.org/demo",
+  "code_url": "https://example.org/code",
+  "image_url": "https://example.org/poster.webp",
+  "video_url": "https://example.org/clip.webm",
+  "tags": {
+    "style": ["极简"], "material": ["金属"], "motion": ["惯性"],
+    "input": ["拖拽"], "tech": ["WebGL"], "use": ["滑杆"]
+  }
 }
 ```
 
-- `id` 采用日期和两位编号，`date` 采用 YYYY-MM-DD。
-- `category` 取创意交互、视觉特效、微动效、动态排版、新技术之一。
-- `source_url` 为原演示页面链接，`image_url` 为演示截图地址，标题直接写效果名。
-- 现象、探索问题和可能的情境为提炼后的中文描述；不要附带内部采集记录或凭据。
-- 写入前人工确认公开范围。数据库约束校验字段结构，公开读取策略只允许读取卡片表。网站本身由 GitHub Pages 发布，日常卡片更新不提交仓库。
+## 检查与维护
 
-## 本地预览
-
-在项目目录运行 `python -m http.server 8080 --bind 127.0.0.1`，然后打开 [本地页面](http://127.0.0.1:8080/)。静态页面不需要安装依赖。直接双击 index.html 无法读取数据库卡片。
+- `node check.mjs` 校验编辑精选的两份文件和本地素材引用。
+- `node check.mjs rows.json manifest1.json manifest2.json` 校验准备写入的候选行数组及对应清单。仅传有清单的文件。不会写入数据库，也不会代替人工检查原作和公开范围。
+- 预览时在根目录运行 `python -m http.server 8080 --bind 127.0.0.1`，打开 [本地网站](http://127.0.0.1:8080/)。直接打开 HTML 文件不能读取数据。
+- 编辑精选使用单独的 [ideas.json](./ideas.json) 与 [sources.json](./sources.json)，不占每日名额。封面来自 [three.js 官方示例](https://github.com/mrdoob/three.js/tree/dev/examples/screenshots)（[许可声明](./media/three-license.txt)）及 [Motion Daily](https://kanice888-max.github.io/motion-daily/) 的真实组件演示。每项原作、作者与源码见素材详情。

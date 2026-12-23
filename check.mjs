@@ -1,22 +1,56 @@
-import {readFileSync} from 'node:fs';
+import {readFileSync, existsSync} from 'node:fs';
 import assert from 'node:assert/strict';
-
-const cards=JSON.parse(readFileSync(new URL('./cards.json',import.meta.url),'utf8'));
-assert(Array.isArray(cards),'cards.json 需要数组');
-const ids=new Set(), days=new Map();
-const keys=['id','date','category','art','title','phenomenon','question','contexts'];
-for(const [i,c] of cards.entries()){
-  const at='第 '+(i+1)+' 项';
-  assert.deepEqual(Object.keys(c).sort(),[...keys].sort(),at+' 仅限公开字段');
-  for(const key of keys){
-    assert(typeof c[key]==='string'&&c[key].trim(),at+' 缺少 '+key);
-    assert(!/https?:|www\.|[a-z]:[\\/]|<[^>]+>|每日发现|历史记录|github\.com|[\r\n]/i.test(c[key]),at+' 请检查是否包含来源、路径或非公开内容');
+const read=file=>JSON.parse(readFileSync(file,'utf8').replace(/^\uFEFF/,''));
+const text=x=>typeof x==='string'&&x.trim().length>0;
+const categories=['创意交互','视觉特效','微动效','动态排版','新技术'];
+const keys=(x,allowed)=>assert(Object.keys(x).every(k=>allowed.includes(k)),'存在未声明字段');
+function abstract(...parts){
+  for(const value of parts)if(value!=null){
+    assert(text(value),'抽象字段为空');
+    assert(!/https?:|www\.|github\.com|[a-z]:[\\/]|<[^>]+>|每日发现|历史记录|sb_secret_|Bearer /i.test(value),'灵感内容包含链接、路径或敏感字段');
   }
-  assert(/^\d{4}-\d{2}-\d{2}$/.test(c.date)&&new Date(c.date).toISOString().slice(0,10)===c.date,at+' 日期无效');
-  assert(c.id.startsWith(c.date+'-')&&/^\d{4}-\d{2}-\d{2}-\d{2}$/.test(c.id)&&!ids.has(c.id),at+' 需要唯一且与日期一致的编号');
-  assert(['创意交互','视觉特效','微动效','动态排版','新技术'].includes(c.category),at+' 未知分类');
-  assert(['metal','echo','knob','wave','fan','bloom'].includes(c.art),at+' 未知配图');
-  ids.add(c.id);days.set(c.date,(days.get(c.date)??0)+1);
-  assert(days.get(c.date)<=5,at+' 当日超出 5 张');
 }
-console.log('已校验 '+cards.length+' 张公开卡片');
+function link(v,local=false){
+  if(local&&/^media\/[\w.-]+$/.test(v))return assert(existsSync(v),'找不到 '+v);
+  const u=new URL(v);
+  assert(u.protocol==='https:'&&!u.username&&!u.password&&!/[?&](token|access_token|api_key|signature)=/i.test(v),'需要公开 HTTPS 地址');
+}
+function source(s,local=false){
+  keys(s,['id','author','published','source','demo_url','code_url','image_url','video_url','tags',...(local?['source_url','title']:[])]);
+  assert(text(s.id)&&text(s.source),'素材缺少编号或来源');
+  if(local){assert(text(s.title));link(s.source_url)}
+  for(const k of ['demo_url','code_url','video_url','image_url'])if(s[k])link(s[k],local);
+  if(s.published)assert(new Date(s.published).toISOString().slice(0,10)===s.published);
+  keys(s.tags||{},['style','material','motion','input','tech','use']);
+  for(const values of Object.values(s.tags||{}))assert(Array.isArray(values)&&values.every(t=>text(t)&&!t.includes('|')));
+}
+const [rowsFile,...manifestFiles]=process.argv.slice(2);
+if(rowsFile){
+  const rows=read(rowsFile),ids=new Set(),posters=new Set();
+  assert(Array.isArray(rows));
+  for(const c of rows){
+    keys(c,['id','date','category','title','source_url','image_url','phenomenon','question','contexts']);
+    assert(/^\d{4}-\d\d-\d\d$/.test(c.date)&&new Date(c.date).toISOString().slice(0,10)===c.date);
+    assert(c.id.startsWith(c.date+'-')&&/-0[1-5]$/.test(c.id)&&c.id.length===13&&!ids.has(c.id),'编号越界或重复');
+    ids.add(c.id);
+    assert(categories.includes(c.category)&&text(c.title)&&text(c.phenomenon)&&text(c.question)&&text(c.contexts));
+    abstract(c.phenomenon,c.question,c.contexts);link(c.source_url);
+    if(c.image_url){link(c.image_url);if(/\.json($|[?#])/i.test(c.image_url))posters.add(c.id)}
+  }
+  for(const f of manifestFiles){
+    const m=read(f);source(m);assert(posters.delete(m.id),'素材清单与卡片未对应');
+  }
+  assert(!posters.size,'缺少对应素材清单');
+  console.log('通过检查的候选卡片',ids.size);
+}else{
+  const ideas=read('ideas.json'),sources=read('sources.json');
+  const ids=new Set();
+  for(const c of ideas){
+    keys(c,['id','category','title','date','visual','motion','interaction','tech','extension']);
+    assert(/^pick-[a-z-]+$/.test(c.id)&&!ids.has(c.id)&&categories.includes(c.category));
+    assert(text(c.title)&&text(c.visual)&&text(c.extension));
+    abstract(c.title,c.visual,c.motion,c.interaction,c.tech,c.extension);ids.add(c.id);
+  }
+  for(const s of sources){source(s,true);assert(ids.delete(s.id),'重复或无对应灵感的素材')}
+  assert(!ids.size);console.log('通过检查的编辑精选',ideas.length);
+}

@@ -3,28 +3,31 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Motion Radar 动效灵感库，收集交互、微动效、字体与视觉实验中的开放问题。">
-<title>Motion Radar · 动效灵感库</title>
+<meta name="description" content="Motion Radar 动效素材库，发现真实的网页动效、原作演示和五维灵感分析。">
+<title>Motion Radar · 动效素材库</title>
 <link rel="icon" href="./mark.svg">
-<link rel="stylesheet" href="./radar.css">
-<script defer src="./app.js"></script>
+<link rel="stylesheet" href="./radar.css?v=3">
+<script defer src="./feed.js?v=3"></script>
+<script defer src="./app.js?v=3"></script>
 </head>
 <body>
 <header><div class="wrap top">
   <a class="brand" href="#all" aria-label="Motion Radar 首页"><img width="34" height="34" src="mark.svg" alt="">Motion Radar</a>
   <nav aria-label="主导航">
-    <a href="#all">灵感库</a><a href="#archive">时间归档</a><a href="#saved">我的收藏</a>
+    <a href="./" id="materials">素材库</a><a href="?mode=ideas" id="ideas">灵感库</a><a href="#archive">时间归档</a><a href="#saved">我的收藏</a>
   </nav>
   <div class="tools">
-    <label class="search"><i data-icon="search"></i><input type="search" placeholder="搜索灵感" aria-label="搜索灵感" maxlength="60"><kbd>/</kbd></label>
+    <label class="search"><i data-icon="search"></i><input type="search" placeholder="搜索素材、标签" aria-label="搜索素材、标签" maxlength="60"><kbd>/</kbd></label>
     <button id="theme" class="icon" aria-label="深色模式" data-icon="moon"></button>
     <a class="icon" aria-label="GitHub 仓库" data-icon="github" href="https://github.com/kanice888-max/motion-radar" target="_blank" rel="noopener"></a>
   </div>
 </div></header>
 <main class="wrap">
   <div class="heading">
-    <h1>动效灵感库</h1>
+    <div class="headline"><h1>动效素材库</h1><span id="count"></span></div>
     <div class="actions">
+      <button class="icon" id="download" aria-label="导出当前灵感 JSON" hidden></button>
+      <button id="refine" aria-controls="facets" aria-expanded="false">筛选</button>
         <label class="dates"><i data-icon="calendar"></i><span>全部日期</span><i data-icon="down"></i><select aria-label="筛选日期"></select></label>
     </div>
   </div>
@@ -34,23 +37,27 @@
       <button class="icon" data-icon="grid" id="grid" aria-label="网格视图"></button><button class="icon" data-icon="list" id="list" aria-label="列表视图"></button>
     </div>
   </div>
-  <p id="warning" hidden>最新卡片暂时无法读取。<button>重新加载</button></p>
+  <div id="facets" hidden></div>
+  <div id="chips" hidden></div>
+  <p id="warning" hidden><span></span><button>重新加载</button></p>
   <div id="result" aria-live="polite" class="sr"></div>
+  <div id="loading">正在载入…</div>
   <div id="gallery"></div>
-  <div id="empty" hidden><h2></h2><button class="solid">浏览全部灵感</button></div>
+  <div id="empty" hidden><h2></h2><button class="solid">清除筛选</button></div>
 </main>
 <footer class="wrap"><span>© Motion Radar</span><a href="https://kanice888-max.github.io/motion-daily/" target="_blank" rel="noopener">Motion Daily <i data-icon="external"></i></a></footer>
 <dialog aria-labelledby="card-title">
+  <button class="icon" id="close" aria-label="关闭" data-icon="close"></button>
   <div class="detail">
-    <div class="stage"><div id="demo"></div></div>
+    <div class="stage"><div id="demo"></div><div class="credits"></div><div class="links"></div><div class="related"></div></div>
     <article>
-      <button class="icon" id="close" aria-label="关闭" data-icon="close"></button>
+
       <div class="meta"></div><h2 id="card-title"></h2>
-      <div class="body"></div>
+      <div class="tags"></div><div class="body"></div>
       <div class="detail-actions">
         <button class="icon" id="save" aria-label="收藏"></button>
         <button class="icon" id="copy" data-icon="copy" aria-label="复制灵感卡"></button>
-        <a id="source" class="source-link" href="#" target="_blank" rel="noopener" hidden>打开原页面</a>
+
         <span id="notice" role="status"></span>
         <button class="icon" id="prev" aria-label="上一张" data-icon="left"></button>
         <button class="icon" id="next" aria-label="下一张" data-icon="right"></button>
