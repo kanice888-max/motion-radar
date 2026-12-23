@@ -30,7 +30,6 @@ theme(read('dark',false));
 $('#theme').onclick=()=>{const dark=!document.documentElement.classList.contains('dark');theme(dark);store('dark',dark)};
 const picked=new Set();
 const available=new Map();
-const isPick=c=>c.id.startsWith('pick-');
 const noMotion=matchMedia('(prefers-reduced-motion: reduce)');
 const titleOf=c=>c.abstract||c.title;
 const allTags=c=>Object.values(c.tags||{}).flat();
@@ -56,7 +55,7 @@ function meta(e,c){
   e.style.setProperty('--dot',kinds[c.category]);
   e.replaceChildren(el('b','',c.category));
   if(c.source)e.append(el('span','by',c.source));
-  e.append(el('time','',isPick(c)?'编辑精选':c.date));
+  e.append(el('time','',c.date));
 }
 function state(button,c){
   const yes=saved.has(c.id);button.setAttribute('aria-pressed',yes);
@@ -152,7 +151,7 @@ function render(){
   gallery.replaceChildren();syncFacets();
   const terms=query.value.trim().toLowerCase().split(/\s+/);
   visible=items.filter(c=>{
-    if(active==='saved'&&!saved.has(c.id)||picker.value&&picker.value!==(isPick(c)?'编辑精选':c.date)||category!=='全部'&&category!==c.category)return false;
+    if(active==='saved'&&!saved.has(c.id)||picker.value&&picker.value!==(c.date)||category!=='全部'&&category!==c.category)return false;
     for(const v of picked){const [k,t]=v.split('|');if(!c.tags?.[k]?.includes(t))return false}
     const content=[c.title,c.abstract,c.category,c.source,c.author,...Object.keys(axes).map(k=>c[k]),...allTags(c)].join(' ').toLowerCase();
     return terms.every(word=>content.includes(word));
@@ -168,10 +167,10 @@ function render(){
   $('#download').disabled=!visible.length;
   let prevDate;
   const totals=new Map();
-  for(const c of visible){const d=isPick(c)?'编辑精选':c.date;totals.set(d,(totals.get(d)||0)+1)}
+  for(const c of visible){const d=c.date;totals.set(d,(totals.get(d)||0)+1)}
   for(const c of visible){
-    const d=isPick(c)?'编辑精选':c.date;
-    if((active==='archive'||(isPick(c)&&prevDate))&&prevDate!==d){
+    const d=c.date;
+    if(active==='archive'&&prevDate!==d){
       const row=el('h2','group',d);row.append(el('small','',totals.get(d)+' 张'));gallery.append(row);
     }
     card(c);prevDate=d;
@@ -277,7 +276,7 @@ $('#warning button').onclick=()=>location.reload();
 function refresh(){
   const date=picker.value;
   picker.replaceChildren(new Option('全部日期',''));
-  const dates=new Set(items.map(c=>isPick(c)?'编辑精选':c.date));
+  const dates=new Set(items.map(c=>c.date));
   for(const d of dates)picker.add(new Option(d,d));
   if(dates.has(date))picker.value=date;
   $('#loading').hidden=true;facetMenu();render();
@@ -285,13 +284,8 @@ function refresh(){
 route();
 async function start(){
   if(location.protocol==='file:'){warn('请通过网站或本地 HTTP 服务打开此页面。');refresh();return}
-  const pending=daily().catch(()=>{warn('每日卡片暂时无法读取。');return []});
-  const picks=await curated().catch(()=>{warn('编辑精选暂时无法读取。');return []});
-  items=picks;
-  if(picks.length)refresh();
-  const rows=await pending;
-  items=[...rows,...picks];
-  if(!rows.length&&picks.length)return;
+  const rows=await daily().catch(()=>{warn('每日卡片暂时无法读取。');return []});
+  items=rows;
   function display(){
     refresh();
     if(ideaMode)return;

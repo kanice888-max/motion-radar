@@ -42,7 +42,5 @@
 
 ## 检查与维护
 
-- `node check.mjs` 校验编辑精选的两份文件和本地素材引用。
 - `node check.mjs rows.json manifest1.json manifest2.json` 校验准备写入的候选行数组及对应清单。仅传有清单的文件。不会写入数据库，也不会代替人工检查原作和公开范围。
 - 预览时在根目录运行 `python -m http.server 8080 --bind 127.0.0.1`，打开 [本地网站](http://127.0.0.1:8080/)。直接打开 HTML 文件不能读取数据。
-- 编辑精选使用单独的 [ideas.json](./ideas.json) 与 [sources.json](./sources.json)，不占每日名额。封面来自 [three.js 官方示例](https://github.com/mrdoob/three.js/tree/dev/examples/screenshots)（[许可声明](./media/three-license.txt)）及 [Motion Daily](https://kanice888-max.github.io/motion-daily/) 的真实组件演示。每项原作、作者与源码见素材详情。

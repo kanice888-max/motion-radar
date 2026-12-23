@@ -66,16 +66,6 @@ async function expandMaterials(cards,changed){
   }
   await Promise.all(Array.from({length:Math.min(queue.length,5)},worker));
 }
-async function getJSON(path){
-  const r=await fetch(path,{cache:'no-cache'});if(!r.ok)throw Error('读取精选失败');
-  return r.json();
-}
-async function curated(){
-  const ideas=await getJSON('./ideas.json');
-  if(ideaMode)return ideas.filter(validItem);
-  const sources=new Map((await getJSON('./sources.json')).map(c=>[c.id,c]));
-  return ideas.filter(validItem).map(c=>withSource(c,sources.get(c.id)||{}));
-}
 async function daily(){
   const fields='id,date,category,phenomenon,question,contexts'+(ideaMode?'':',title,source_url,image_url');
   let offset=0;
