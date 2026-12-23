@@ -7,7 +7,6 @@
 <title>Motion Radar · 动效灵感库</title>
 <link rel="icon" href="./mark.svg">
 <link rel="stylesheet" href="./radar.css">
-<script defer src="./motion.js"></script>
 <script defer src="./app.js"></script>
 </head>
 <body>
@@ -26,8 +25,7 @@
   <div class="heading">
     <h1>动效灵感库</h1>
     <div class="actions">
-      <button class="icon" id="play" data-icon="pause" aria-label="暂停动效"></button>
-      <label class="dates"><i data-icon="calendar"></i><span>全部日期</span><i data-icon="down"></i><select aria-label="筛选日期"></select></label>
+        <label class="dates"><i data-icon="calendar"></i><span>全部日期</span><i data-icon="down"></i><select aria-label="筛选日期"></select></label>
     </div>
   </div>
   <div class="toolbar">
@@ -44,7 +42,7 @@
 <footer class="wrap"><span>© Motion Radar</span><a href="https://kanice888-max.github.io/motion-daily/" target="_blank" rel="noopener">Motion Daily <i data-icon="external"></i></a></footer>
 <dialog aria-labelledby="card-title">
   <div class="detail">
-    <div class="stage"><button id="demo" aria-label="重新播放动效"></button><button class="icon" id="replay" data-icon="replay" aria-label="重新播放"></button></div>
+    <div class="stage"><div id="demo"></div></div>
     <article>
       <button class="icon" id="close" aria-label="关闭" data-icon="close"></button>
       <div class="meta"></div><h2 id="card-title"></h2>
@@ -52,6 +50,7 @@
       <div class="detail-actions">
         <button class="icon" id="save" aria-label="收藏"></button>
         <button class="icon" id="copy" data-icon="copy" aria-label="复制灵感卡"></button>
+        <a id="source" class="source-link" href="#" target="_blank" rel="noopener" hidden>打开原页面</a>
         <span id="notice" role="status"></span>
         <button class="icon" id="prev" aria-label="上一张" data-icon="left"></button>
         <button class="icon" id="next" aria-label="下一张" data-icon="right"></button>
