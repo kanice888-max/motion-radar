@@ -136,7 +136,9 @@ function options(){
   for(const d of new Set(items.map(c=>c.date)))picker.add(new Option(d,d));
 }
 options();route();
-if(location.protocol!=='file:')fetch('./cards.json',{cache:'no-cache'}).then(r=>{
+const SUPABASE_URL='https://muwxnfuaqhkthjtotaqf.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY='sb_publishable_c-ZFqS2Ax_fgwKpCXCsLiA_mlIKpQL9';
+if(location.protocol!=='file:')fetch(SUPABASE_URL+'/rest/v1/cards?select=id,date,category,art,title,phenomenon,question,contexts&order=date.desc,id.asc',{headers:{apikey:SUPABASE_PUBLISHABLE_KEY}}).then(r=>{
   if(!r.ok)throw Error();return r.json();
 }).then(data=>{
   if(!Array.isArray(data))throw Error();
